@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pookie Resin Art | Premium Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- GOOGLE FONTS -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --main:#b76e79;
+  --soft:#f7d9df;
+  --dark:#333;
+}
+body{
+  margin:0;
+  font-family:Poppins;
+  background:#fff;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 40px;
+  background:var(--soft);
+  position:sticky;
+  top:0;
+  z-index:99;
+}
+.logo{
+  font-family:Playfair Display;
+  color:var(--main);
+  font-size:28px;
+}
+nav a{
+  margin:0 10px;
+  text-decoration:none;
+  color:#000;
+  font-weight:500;
+}
+.cart-btn{
+  cursor:pointer;
+  font-size:18px;
+}
+.hero{
+  height:70vh;
+  background:url('https://images.unsplash.com/photo-1616627454259-1c33d88ed0dd') center/cover;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.hero-text{
+  background:rgba(255,255,255,0.85);
+  padding:30px 40px;
+  text-align:center;
+  animation:fade 3s infinite alternate;
+}
+.hero-text h2{
+  font-family:Playfair Display;
+  color:var(--main);
+  font-size:36px;
+}
+@keyframes fade{
+  from{opacity:.7}
+  to{opacity:1}
+}
+.products{
+  padding:40px;
+}
+.products h2{
+  text-align:center;
+  font-family:Playfair Display;
+  color:var(--main);
+}
+.product-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:25px;
+  margin-top:30px;
+}
+.card{
+  background:#fff;
+  border-radius:14px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+  overflow:hidden;
+  text-align:center;
+}
+.card img{
+  width:100%;
+  height:220px;
+  object-fit:cover;
+}
+.card h4{
+  margin:10px;
+}
+.card p{
+  margin:0;
+}
+.card button{
+  background:var(--main);
+  color:#fff;
+  border:none;
+  padding:12px;
+  width:100%;
+  cursor:pointer;
+  font-size:15px;
+}
+.cart{
+  position:fixed;
+  right:-100%;
+  top:0;
+  height:100%;
+  width:320px;
+  background:#fff;
+  padding:20px;
+  box-shadow:-5px 0 20px rgba(0,0,0,.2);
+  transition:.4s;
+  z-index:100;
+}
+.cart.show{
+  right:0;
+}
+.cart h3{
+  font-family:Playfair Display;
+  color:var(--main);
+}
+.cart button{
+  width:100%;
+  padding:12px;
+  background:var(--main);
+  border:none;
+  color:white;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Pookie Resin Art</div>
+  <nav>
+    <a href="#">All Products</a>
+    <a href="#">Resin</a>
+    <a href="#">Makeup</a>
+    <a href="#">Jewellery</a>
+    <a href="#">Suits</a>
+    <a href="#">Bags</a>
+  </nav>
+  <div class="cart-btn" onclick="toggleCart()">🛒 Cart (<span id="cartCount">0</span>)</div>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <h2>Luxury Resin • Beauty • Fashion</h2>
+    <p>Premium Handmade & Trending Products</p>
+  </div>
+</section>
+
+<section class="products">
+  <h2>All Products</h2>
+  <div class="product-grid" id="productGrid"></div>
+</section>
+
+<div class="cart" id="cart">
+  <h3>Your Cart</h3>
+  <div id="cartItems"></div>
+  <h4>Total: Rs <span id="total">0</span></h4>
+  <button onclick="checkout()">Checkout via WhatsApp</button>
+</div>
+
+<script>
+const products = [
+  {name:"Resin Art Frame", price:2500, img:"https://images.unsplash.com/photo-1600185365483-26d7a4cc7519"},
+  {name:"Resin Keychain", price:1200, img:"https://images.unsplash.com/photo-1606312619070-d48b4c652a52"},
+  {name:"Makeup Kit", price:3500, img:"https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9"},
+  {name:"Makeup Brushes", price:2200, img:"https://images.unsplash.com/photo-1596462502278-27bfdc403348"},
+  {name:"Jewellery Set", price:2800, img:"https://images.unsplash.com/photo-1600180758890-6b94519a8ba6"},
+  {name:"Ladies Suit", price:4500, img:"https://images.unsplash.com/photo-1593032465171-b8a6c03a2a6e"},
+  {name:"Gents Suit", price:7000, img:"https://images.unsplash.com/photo-1592878904946-b3cd8ae243d0"},
+  {name:"Hand Bag", price:3200, img:"https://images.unsplash.com/photo-1584917865442-de89df76afd3"},
+  {name:"Skin Care Set", price:3000, img:"https://images.unsplash.com/photo-1616394584738-fc6e612e71b5"},
+  {name:"Kids Accessories", price:1800, img:"https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4"}
+];
+
+const grid=document.getElementById("productGrid");
+const cartItems=document.getElementById("cartItems");
+const totalEl=document.getElementById("total");
+let cart=[];
+
+products.forEach(p=>{
+  grid.innerHTML+=`
+  <div class="card">
+    <img src="${p.img}">
+    <h4>${p.name}</h4>
+    <p>Rs ${p.price}</p>
+    <button onclick='addToCart(${JSON.stringify(p)})'>Add to Cart</button>
+  </div>`;
+});
+
+function addToCart(p){
+  cart.push(p);
+  document.getElementById("cartCount").innerText=cart.length;
+  renderCart();
+}
+
+function renderCart(){
+  cartItems.innerHTML="";
+  let total=0;
+  cart.forEach(c=>{
+    total+=c.price;
+    cartItems.innerHTML+=`<p>${c.name} - Rs ${c.price}</p>`;
+  });
+  totalEl.innerText=total;
+}
+
+function toggleCart(){
+  document.getElementById("cart").classList.toggle("show");
+}
+
+function checkout(){
+  let msg="New Order:%0A";
+  cart.forEach(c=>{
+    msg+=`${c.name} - Rs ${c.price}%0A`;
+  });
+  msg+=`Total: Rs ${totalEl.innerText}`;
+  window.open("https://wa.me/923468760963?text="+msg);
+}
+</script>
+
+</body>
+</html>
